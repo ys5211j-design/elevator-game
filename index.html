@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9edf1">
+  <title>エレベーターゲーム</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game" aria-label="エレベーターゲーム">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">昇</div>
+        <div>
+          <p class="brand-name">青葉タワー</p>
+          <p class="brand-subtitle">ELEVATOR SIMULATOR</p>
+        </div>
+      </div>
+      <span class="building-label">オフィス棟　｜　1号機</span>
+    </header>
+
+    <div class="content">
+      <section class="elevator-scene" aria-label="エレベーターの様子">
+        <div class="floor-display" aria-label="現在の階">
+          <div class="floor-arrows" aria-hidden="true">
+            <span id="up-arrow">▲</span>
+            <span id="down-arrow">▼</span>
+          </div>
+          <span class="floor-number" id="current-floor" aria-live="polite">1</span>
+          <span class="floor-suffix">階</span>
+        </div>
+
+        <div class="car-frame open" id="car" aria-label="エレベーターの扉">
+          <div class="car-light"></div>
+          <div class="car-back"></div>
+          <div class="door-track" aria-hidden="true">
+            <div class="door-panel door-panel-left"></div>
+            <div class="door-panel door-panel-right"></div>
+          </div>
+        </div>
+        <p class="scene-caption">安全を確認してご乗車ください</p>
+      </section>
+
+      <section class="controls" aria-labelledby="control-title">
+        <p class="section-label">FLOOR SELECT</p>
+        <h1 class="control-title" id="control-title">行き先を選ぶ</h1>
+        <p class="status" id="status" role="status" aria-live="polite">扉が開いています。行き先の階を押してください。</p>
+        <div class="floor-buttons" aria-label="行き先階ボタン">
+          <button class="floor-button" type="button" data-floor="5" aria-label="5階へ">
+            <span class="button-floor">5階</span><span class="button-hint">最上階</span>
+          </button>
+          <button class="floor-button" type="button" data-floor="4" aria-label="4階へ">
+            <span class="button-floor">4階</span><span class="button-hint">オフィス</span>
+          </button>
+          <button class="floor-button" type="button" data-floor="3" aria-label="3階へ">
+            <span class="button-floor">3階</span><span class="button-hint">オフィス</span>
+          </button>
+          <button class="floor-button" type="button" data-floor="2" aria-label="2階へ">
+            <span class="button-floor">2階</span><span class="button-hint">ロビー</span>
+          </button>
+          <button class="floor-button" type="button" data-floor="1" aria-label="1階へ">
+            <span class="button-floor">1階</span><span class="button-hint">エントランス</span>
+          </button>
+        </div>
+        <p class="instruction">ボタンを押すと扉が閉まり、選んだ階へ移動します。到着すると扉が開きます。</p>
+      </section>
+    </div>
+
+    <footer class="footer">青葉タワー　｜　ご利用ありがとうございます</footer>
+  </main>
+
+  <script>
+    // 現在の階と移動中かどうかを管理します。
+    let currentFloor = 1;
+    let isMoving = false;
+
+    const floorDisplay = document.getElementById("current-floor");
+    const statusMessage = document.getElementById("status");
+    const elevatorCar = document.getElementById("car");
+    const upArrow = document.getElementById("up-arrow");
+    const downArrow = document.getElementById("down-arrow");
+    const floorButtons = Array.from(document.querySelectorAll(".floor-button"));
+
+    // アニメーションの途中でも選択階が分かるよう、表示をまとめて更新します。
+    function updateFloorDisplay() {
+      floorDisplay.textContent = String(currentFloor);
+      floorButtons.forEach((button) => {
+        const selected = Number(button.dataset.floor) === currentFloor;
+        button.setAttribute("aria-current", selected ? "true" : "false");
+      });
+    }
+
+    // 非同期処理で短い待ち時間を作り、移動を階ごとに見せます。
+    function wait(milliseconds) {
+      return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+    }
+
+    // 選んだ階まで移動し、到着したら扉を開きます。
+    async function travelTo(targetFloor) {
+      if (isMoving) return;
+
+      if (targetFloor === currentFloor) {
+        statusMessage.textContent = `${currentFloor}階にいます。別の階を選んでください。`;
+        return;
+      }
+
+      isMoving = true;
+      floorButtons.forEach((button) => { button.disabled = true; });
+      elevatorCar.classList.remove("open");
+      upArrow.classList.toggle("active", targetFloor > currentFloor);
+      downArrow.classList.toggle("active", targetFloor < currentFloor);
+      statusMessage.textContent = "扉が閉まります。";
+
+      await wait(1300);
+      const direction = targetFloor > currentFloor ? 1 : -1;
+      statusMessage.textContent = targetFloor > currentFloor ? "上へ移動中です。" : "下へ移動中です。";
+
+      while (currentFloor !== targetFloor) {
+        await wait(520);
+        currentFloor += direction;
+        updateFloorDisplay();
+      }
+
+      upArrow.classList.remove("active");
+      downArrow.classList.remove("active");
+      statusMessage.textContent = `${currentFloor}階に到着しました。`;
+      await wait(250);
+      elevatorCar.classList.add("open");
+      await wait(1300);
+      statusMessage.textContent = `${currentFloor}階です。扉が開いています。`;
+      floorButtons.forEach((button) => { button.disabled = false; });
+      isMoving = false;
+    }
+
+    // 各階のボタンに、行き先へ移動する処理を登録します。
+    floorButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        travelTo(Number(button.dataset.floor));
+      });
+    });
+
+    updateFloorDisplay();
+  </script>
+</body>
+</html>
