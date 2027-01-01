@@ -195,14 +195,14 @@
   border-left: 1px solid rgba(255,255,255,.55);
 }
 
-/* 全開時：2枚とも右方向へ移動 */
 .car-frame.open .door-panel-left {
-  transform: translateX(400%);
+  transform: translateX(200%);
 }
 
 .car-frame.open .door-panel-right {
-  transform: translateX(200%);
+  transform: translateX(100%);
 }
+
     .scene-caption {
       margin: 20px 0 0;
       color: #75818a;
@@ -228,11 +228,11 @@
     }
     .floor-buttons {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
     }
     .floor-button {
-      min-height: 68px;
+      min-height: 52px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -295,8 +295,14 @@
       .controls { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; }
       .section-label, .control-title, .status { grid-column: 1; }
       .status { margin-bottom: 0; min-height: 36px; }
-      .floor-buttons { grid-column: 2; grid-row: 1 / span 4; width: min(40vw, 190px); align-content: center; gap: 9px; }
-      .floor-button { min-height: 56px; border-radius: 11px; }
+      .floor-buttons {
+        grid-column: 1 / -1;
+        grid-row: auto;
+        width: 100%;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+      }
+      .floor-button { min-height: 48px; border-radius: 9px; }
       .instruction { grid-column: 1 / -1; padding-top: 14px; }
       .footer { padding: 13px 15px; }
     }
@@ -305,8 +311,13 @@
       .building-label { display: none; }
       .controls { grid-template-columns: 1fr; }
       .section-label, .control-title, .status, .floor-buttons, .instruction { grid-column: 1; }
-      .floor-buttons { grid-row: auto; width: 100%; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-      .floor-button { min-height: 54px; }
+      .floor-buttons {
+        grid-row: auto;
+        width: 100%;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 5px;
+      }
+      .floor-button { min-height: 46px; }
       .floor-button:last-child:nth-child(odd) { grid-column: auto; }
       .button-hint { font-size: 9px; }
       .instruction { padding-top: 12px; }
